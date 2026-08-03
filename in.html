@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Profile Viewer</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        *{
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+        }
+
+    body {
+        background-color: #f4f6f8;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+        padding: 20px;
+    }
+
+    h1 {
+        margin-top: 22px;
+        color: rgb(149, 111, 64);
+    }
+
+    .header {
+        display: flex;
+        justify-content: center;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        position: relative;
+        color: rgb(17, 20, 73);
+        width: 100%;
+        max-width: 600px;
+    }
+
+    .search {
+        position: relative;
+        width: 100%;
+        display: flex;
+        align-items: center;
+    }
+
+    input{
+        
+        width: 100%;
+        height: 50px;
+        border-radius: 50px;
+        padding: 15px 120px 15px 20px;
+        outline: none;
+        font-size: 16px;
+        border: 1px solid #ccc;
+        transition: border 0.2s ease;
+    }
+
+    input:hover, input:focus {
+        border: 2px solid rgb(149, 111, 64);
+    }
+
+    .btn {
+        position: absolute;
+        right: -90px;
+        height: 40px;
+        font-size: 15px;
+        border-radius: 50px;
+        padding: 0 20px;
+        border: none;
+        background-color: rgb(149, 111, 64);
+        color: white;
+        cursor: pointer;
+        transition: background 0.2s ease;
+
+    }
+
+    .btn:hover {
+        background-color: rgb(120, 88, 50);
+    }
+
+    h2 {
+        margin-top: 20px;
+        color: #e74c3c;
+    }
+
+    .hidden {
+        display: none !important;
+    }
+
+    /* Profile Card Styling */
+    .profile-card {
+        background: white;
+        margin-top: 30px;
+        padding: 30px;
+        border-radius: 16px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        width: 100%;
+        max-width: 450px;
+    }
+
+    .avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-bottom: 15px;
+        border: 3px solid rgb(149, 111, 64);
+    }
+
+    .profile-card h3 {
+        font-size: 22px;
+        color: rgb(17, 20, 73);
+    }
+
+    .profile-card p.bio {
+        font-size: 14px;
+        color: #666;
+        margin: 10px 0 20px;
+    }
+
+    .stats {
+        display: flex;
+        justify-content: space-around;
+        width: 100%;
+        background: #f8f9fa;
+        padding: 12px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+
+    .stat-item h4 {
+        font-size: 16px;
+        color: rgb(17, 20, 73);
+    }
+
+    .stat-item span {
+        font-size: 12px;
+        color: #777;
+    }
+
+    .profile-link {
+        text-decoration: none;
+        background: rgb(17, 20, 73);
+        color: white;
+        padding: 10px 20px;
+        border-radius: 20px;
+        font-size: 14px;
+    }
+
+    .profile-link:hover {
+        opacity: 0.9;
+    }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Profile Viewer</h1>
+        <div class="search">
+            <input type="text" id="username-input" placeholder="Enter Github Username..." class="search-box">
+            <button id="search-btn" class="btn">Search</button>
+
+        </div>
+        <h2 id="error-msg" class="hidden">No details found</h2>
+    </div>
+
+    <!-- Profile Display Area -->
+    <div id="profile-container" class="profile-card hidden">
+        <!-- Dynamically injected via JS -->
+    </div>
+
+    <script src="script.js"></script>
+    <script type="module" src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js"></script>
+    <script>
+        const usernameInput = document.getElementById('username-input');
+    const searchBtn = document.getElementById('search-btn');
+    const errorMsg = document.getElementById('error-msg');
+    const profileContainer = document.getElementById('profile-container');
+
+    async function fetchGitHubUser(username) {
+        if (!username.trim()) return;
+
+        const apiURL = `https://api.github.com/users/${username}`;
+
+        try {
+            const response = await fetch(apiURL);
+
+            if (!response.ok) {
+                throw new Error("User not found");
+            }
+
+            const data = await response.json();
+            displayProfile(data);
+        } catch (error) {
+            showError();
+        }
+    }
+
+    function displayProfile(user) {
+        // Hide error message
+        errorMsg.classList.add('hidden');
+
+        // Populate profile card
+        profileContainer.innerHTML = `
+            <img class="avatar" src="${user.avatar_url}" alt="${user.name || user.login}">
+            <h3>${user.name || user.login}</h3>
+            <p class="bio">${user.bio || 'No bio available'}</p>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <h4>${user.public_repos}</h4>
+                    <span>Repos</span>
+                </div>
+                <div class="stat-item">
+                    <h4>${user.followers}</h4>
+                    <span>Followers</span>
+                </div>
+                <div class="stat-item">
+                    <h4>${user.following}</h4>
+                    <span>Following</span>
+                </div>
+            </div>
+
+            <a href="${user.html_url}" target="_blank" class="profile-link">View Profile on GitHub</a>
+        `;
+
+        // Show profile container
+        profileContainer.classList.remove('hidden');
+    }
+
+    function showError() {
+        profileContainer.classList.add('hidden');
+        errorMsg.classList.remove('hidden');
+    }
+
+    // Event Listeners
+    searchBtn.addEventListener('click', () => {
+        fetchGitHubUser(usernameInput.value);
+    });
+
+    usernameInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            fetchGitHubUser(usernameInput.value);
+        }
+    });
+    </script>
+</body>
+</html>
